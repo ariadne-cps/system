@@ -40,6 +40,5 @@
 
 #include "ariadne-hybrid.hpp"
 #include "ariadne-neural-set.hpp"
-#include "ariadne-expression-set.hpp"
 #include "system/hybrid_automaton-composite.hpp"
 #endif // ARIADNE_ARIADNE_SYSTEM_HPP

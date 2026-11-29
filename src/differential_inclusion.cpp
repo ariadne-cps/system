@@ -32,7 +32,7 @@
 
 #include "function/symbolic_function.hpp"
 
-#include "expression-set/expression_set.hpp"
+#include "symbolic/variable_domains.hpp"
 
 namespace Ariadne {
 

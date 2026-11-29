@@ -21,6 +21,6 @@ endif()
 
 
 require_same_dependency_commit(Build CHAINS
-    "build" "hybrid|build" "neural-set|build")
+    "build" "hybrid|build" "ann|build")
 
 ariadne_setup_module(system)

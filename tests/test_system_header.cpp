@@ -30,7 +30,6 @@
 
 #include "ariadne-system.hpp"
 #include "ariadne-testing.hpp"
-static_assert(sizeof(Ariadne::NeuralValidatedEvaluator) > 0);
 class TestSystemHeader : public Ariadne::Testing::ContextFixture {
   public:
     using ContextFixture::ContextFixture;

@@ -39,6 +39,6 @@
 #include "system/vector_field.hpp"
 
 #include "ariadne-hybrid.hpp"
-#include "ariadne-neural-set.hpp"
+#include "ariadne-ann.hpp"
 #include "system/hybrid_automaton-composite.hpp"
 #endif // ARIADNE_ARIADNE_SYSTEM_HPP

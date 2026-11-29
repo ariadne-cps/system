@@ -21,10 +21,6 @@ endif()
 
 
 require_same_dependency_commit(Build CHAINS
-    "build" "hybrid|build" "neural-set|build" "expression-set|build")
-require_same_dependency_commit(Set CHAINS
-    "expression-set|set" "neural-set|set")
-require_same_dependency_commit(Symbolic CHAINS
-    "hybrid|symbolic" "expression-set|symbolic")
+    "build" "hybrid|build" "neural-set|build")
 
 ariadne_setup_module(system)

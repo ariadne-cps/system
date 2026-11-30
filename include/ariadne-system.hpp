@@ -38,7 +38,7 @@
 #include "system/system_function.hpp"
 #include "system/vector_field.hpp"
 
-#include "ariadne-hybrid.hpp"
 #include "ariadne-ann.hpp"
+#include "ariadne-hybrid.hpp"
 #include "system/hybrid_automaton-composite.hpp"
 #endif // ARIADNE_ARIADNE_SYSTEM_HPP

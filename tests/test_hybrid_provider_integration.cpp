@@ -30,7 +30,7 @@
 #include "hybrid/value.hpp"
 #include "logging/test_runner.hpp"
 #include "symbolic/assignment.hpp"
-#include "system/hybrid_automaton.hpp"
+#include "system/continuous_time_hybrid_automaton.hpp"
 
 #include "ariadne-testing.hpp"
 
@@ -43,7 +43,7 @@ class TestHybridProviderIntegration : public Ariadne::Testing::ContextFixture {
     Void test_system_spaces_and_lazy_values() {
         const RealVariable x("x"), y("y");
         const DiscreteLocation first(1), second(2);
-        HybridAutomaton automaton;
+        ContinuousTimeHybridAutomaton automaton;
         automaton.new_mode(first, List<DottedRealAssignment>{dot(x) = -x});
         automaton.new_mode(second, List<DottedRealAssignment>{dot(y) = -y});
         const HybridSpace spaces = automaton.state_space();

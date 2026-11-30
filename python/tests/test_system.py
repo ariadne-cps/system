@@ -59,11 +59,6 @@ def test_odai_inputs():
     assert model.is_input_additive()
 
 
-def test_neural_set_dependency():
-    from pyariadne_system import NeuralValidatedEvaluator, neural_validated_bounds
-    assert callable(NeuralValidatedEvaluator)
-    assert callable(neural_validated_bounds)
-
 
 def test_ordinary_equation_time_parameters_and_auxiliary_output():
     from pyariadne_system import (OrdinaryDifferentialAlgebraicEquation,

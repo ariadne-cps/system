@@ -27,7 +27,7 @@
 
 #include <optional>
 
-#include "expression-set/expression_set.hpp"
+#include "symbolic/variable_domains.hpp"
 
 namespace Ariadne::Detail {
 RealSpace variables_space(const RealVariablesBox& variables);

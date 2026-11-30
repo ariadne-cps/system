@@ -37,7 +37,7 @@
 #include "geometry/set_interface.hpp"
 #include "symbolic/assignment.hpp"
 
-#include "expression-set/expression_set.hpp"
+#include "symbolic/variable_domains.hpp"
 
 namespace Ariadne {
 class MissingInputException : public std::runtime_error {

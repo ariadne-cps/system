@@ -29,7 +29,7 @@
 #ifndef ARIADNE_DIFFERENCE_ALGEBRAIC_INCLUSION_HPP
 #define ARIADNE_DIFFERENCE_ALGEBRAIC_INCLUSION_HPP
 
-#include "expression-set/expression_set.hpp"
+#include "symbolic/variable_domains.hpp"
 #include "function/function.hpp"
 #include "symbolic/assignment.hpp"
 #include "symbolic/space.hpp"

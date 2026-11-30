@@ -31,9 +31,7 @@
 #include <limits>
 
 #include "function/symbolic_function.hpp"
-
 #include "symbolic/assignment.hpp"
-
 #include "symbolic/variable_domains.hpp"
 
 namespace Ariadne {

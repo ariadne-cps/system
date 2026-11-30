@@ -33,7 +33,6 @@
 #include "geometry/set_interface.hpp"
 #include "symbolic/expression.decl.hpp"
 #include "symbolic/identifier.hpp"
-
 #include "symbolic/variable_domains.hpp"
 
 namespace Ariadne {

@@ -33,8 +33,8 @@
 #include "logging/test_runner.hpp"
 #include "symbolic/expression.hpp"
 #include "symbolic/valuation.hpp"
-#include "system/hybrid_automata.hpp"
 #include "system/continuous_time_hybrid_automaton_interface.hpp"
+#include "system/hybrid_automata.hpp"
 
 #include "ariadne-testing.hpp"
 

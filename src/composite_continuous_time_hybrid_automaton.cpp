@@ -224,7 +224,6 @@ Void CompositeContinuousTimeHybridAutomaton::_cache_mode(DiscreteLocation locati
             cached_mode._kinds.insert(*kind_iter);
         }
 
-
         for (Map<DiscreteEvent, List<PrimedRealAssignment> >::ConstIterator reset_iter = component_mode._resets.begin();
              reset_iter != component_mode._resets.end(); ++reset_iter) {
             List<PrimedRealAssignment>& reset = cached_mode._resets[reset_iter->first];

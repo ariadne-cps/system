@@ -41,10 +41,10 @@
 #include "logging/logging.hpp"
 #include "symbolic/assignment.hpp"
 #include "symbolic/expression.hpp"
+#include "system/continuous_time_hybrid_automaton_interface.hpp"
 #include "system/discrete_event.hpp"
 #include "system/hybrid_mode_registry.hpp"
 #include "system/hybrid_mode_structure.hpp"
-#include "system/continuous_time_hybrid_automaton_interface.hpp"
 
 namespace Ariadne {
 
@@ -170,7 +170,8 @@ inline Bool operator<(const ContinuousTimeHybridMode& mode1, const ContinuousTim
 //!
 //! \sa \ref ContinuousTimeHybridMode, \ref CompositeContinuousTimeHybridAutomaton
 class ContinuousTimeHybridAutomaton
-    : public ContinuousTimeHybridAutomatonInterface, protected HybridModeRegistry<ContinuousTimeHybridMode> {
+    : public ContinuousTimeHybridAutomatonInterface,
+      protected HybridModeRegistry<ContinuousTimeHybridMode> {
     friend class CompositeContinuousTimeHybridAutomaton;
     static Writer<ContinuousTimeHybridAutomaton> _default_writer;
 

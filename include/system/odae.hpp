@@ -34,7 +34,6 @@
 #include "geometry/set_interface.hpp"
 #include "symbolic/assignment.hpp"
 #include "symbolic/space.hpp"
-
 #include "symbolic/variable_domains.hpp"
 
 namespace Ariadne {

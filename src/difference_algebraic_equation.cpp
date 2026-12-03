@@ -27,6 +27,7 @@
  */
 
 #include "system/difference_algebraic_equation.hpp"
+
 #include "system/system_function.hpp"
 
 namespace Ariadne {

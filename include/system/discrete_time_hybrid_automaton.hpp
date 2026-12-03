@@ -99,7 +99,8 @@ class DiscreteTimeHybridMode : public HybridModeStructure {
 //! \details Independent of continuous-time flow and event crossing semantics.
 //! Guard testing and map/reset image computation belong to discrete evolvers.
 class DiscreteTimeHybridAutomaton
-    : public DiscreteTimeHybridAutomatonInterface, protected HybridModeRegistry<DiscreteTimeHybridMode> {
+    : public DiscreteTimeHybridAutomatonInterface,
+      protected HybridModeRegistry<DiscreteTimeHybridMode> {
   private:
     Identifier _name;
 

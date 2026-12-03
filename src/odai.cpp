@@ -32,7 +32,6 @@
 
 #include "function/symbolic_function.hpp"
 #include "ordinary_dynamics.hpp"
-
 #include "symbolic/variable_domains.hpp"
 
 namespace Ariadne {

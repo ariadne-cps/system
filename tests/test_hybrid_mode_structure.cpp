@@ -27,9 +27,10 @@
  */
 
 #include "logging/test_runner.hpp"
-#include "system/hybrid_mode_structure.hpp"
-#include "system/hybrid_mode_registry.hpp"
 #include "symbolic/variable.hpp"
+#include "system/hybrid_mode_registry.hpp"
+#include "system/hybrid_mode_structure.hpp"
+
 #include "ariadne-testing.hpp"
 
 using namespace Ariadne;
@@ -101,23 +102,23 @@ class TestHybridModeStructure : public Ariadne::Testing::ContextFixture {
 
         // Source takes precedence over destination; neither is registered.
         ARIADNE_TESTING_PROVE(registry.transition_status(source, event, target) ==
-                             TestHybridModeRegistry::Status::MISSING_SOURCE);
+                              TestHybridModeRegistry::Status::MISSING_SOURCE);
         registry.add_mode(source);
         ARIADNE_TESTING_PROVE(registry.transition_status(source, event, target) ==
-                             TestHybridModeRegistry::Status::MISSING_TARGET);
+                              TestHybridModeRegistry::Status::MISSING_TARGET);
         registry.add_mode(target);
         ARIADNE_TESTING_PROVE(registry.transition_status(source, event, target) ==
-                             TestHybridModeRegistry::Status::VALID);
+                              TestHybridModeRegistry::Status::VALID);
         registry.add_transition(source, event, target);
         ARIADNE_TESTING_PROVE(registry.transition_status(source, event, target) ==
-                             TestHybridModeRegistry::Status::DUPLICATE_EVENT);
+                              TestHybridModeRegistry::Status::DUPLICATE_EVENT);
         // Unknown target wins over a duplicate event, matching the previous checks.
         ARIADNE_TESTING_PROVE(registry.transition_status(source, event, missing) ==
-                             TestHybridModeRegistry::Status::MISSING_TARGET);
+                              TestHybridModeRegistry::Status::MISSING_TARGET);
         ARIADNE_TESTING_PROVE(registry.transition_status(missing, event, target) ==
-                             TestHybridModeRegistry::Status::MISSING_SOURCE);
+                              TestHybridModeRegistry::Status::MISSING_SOURCE);
         ARIADNE_TESTING_PROVE(registry.transition_status(source, another, target) ==
-                             TestHybridModeRegistry::Status::VALID);
+                              TestHybridModeRegistry::Status::VALID);
     }
 
     Void test_transition_topology() {

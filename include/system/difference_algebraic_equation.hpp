@@ -52,7 +52,7 @@ class DifferenceAlgebraicEquation {
 
     explicit DifferenceAlgebraicEquation(const List<PrimedRealAssignment>& updates);
     DifferenceAlgebraicEquation(const List<PrimedRealAssignment>& updates,
-                                 const List<RealAssignment>& auxiliary);
+                                const List<RealAssignment>& auxiliary);
 
     /** @brief Clone this declaration, preserving its explicit assignments. */
     DifferenceAlgebraicEquation* clone() const { return new DifferenceAlgebraicEquation(*this); }

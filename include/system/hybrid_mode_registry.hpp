@@ -56,7 +56,10 @@ class HybridModeRegistry {
      *  @details Only mode existence and uniqueness of the outgoing event
      *  are tested. Guards, resets and event timing remain owner-specific.
      */
-    enum class TransitionStatus { VALID, MISSING_SOURCE, MISSING_TARGET, DUPLICATE_EVENT };
+    enum class TransitionStatus { VALID,
+                                  MISSING_SOURCE,
+                                  MISSING_TARGET,
+                                  DUPLICATE_EVENT };
 
     /** @brief Validate a transition against the current registry.
      *  @details Check source, target and existing event in that order.

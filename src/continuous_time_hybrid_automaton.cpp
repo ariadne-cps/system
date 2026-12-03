@@ -70,8 +70,8 @@ ContinuousTimeHybridMode::ContinuousTimeHybridMode() {
 
 ContinuousTimeHybridMode::
     ContinuousTimeHybridMode(DiscreteLocation location,
-                 const List<RealAssignment>& auxiliary,
-                 const List<DottedRealAssignment>& dynamic)
+                             const List<RealAssignment>& auxiliary,
+                             const List<DottedRealAssignment>& dynamic)
     : HybridModeStructure(location), _auxiliary(auxiliary), _dynamic(dynamic) {
     _sorted_auxiliary = algebraic_sort(auxiliary);
 }
@@ -194,8 +194,8 @@ ContinuousTimeHybridAutomaton::ContinuousTimeHybridAutomaton(
 }
 
 Void ContinuousTimeHybridAutomaton::_new_mode(DiscreteLocation location,
-                                const List<RealAssignment>& auxiliary,
-                                const List<DottedRealAssignment>& dynamic) {
+                                              const List<RealAssignment>& auxiliary,
+                                              const List<DottedRealAssignment>& dynamic) {
     if (const auto conflicting = this->_first_indistinguishable_mode(location)) {
         ARIADNE_THROW(IndistinguishableModeError, "ContinuousTimeHybridAutomaton::new_mode",
                       "Location " << location << " is indistinguishable from location " << *conflicting << " in hybrid automaton with locations " << this->locations());
@@ -310,10 +310,10 @@ Void ContinuousTimeHybridAutomaton::_new_guard(DiscreteLocation location, Discre
 }
 
 Void ContinuousTimeHybridAutomaton::_new_action(DiscreteLocation location,
-                                  ContinuousPredicate invariant,
-                                  DiscreteEvent event,
-                                  ContinuousPredicate guard,
-                                  EventKind kind) {
+                                                ContinuousPredicate invariant,
+                                                DiscreteEvent event,
+                                                ContinuousPredicate guard,
+                                                EventKind kind) {
     if (!this->has_location(location))
         ARIADNE_THROW(NonExistentModeError, "ContinuousTimeHybridAutomaton::new_action",
                       "mode " << location << " is not a location of the automaton with locations " << this->locations());
@@ -329,9 +329,9 @@ Void ContinuousTimeHybridAutomaton::_new_action(DiscreteLocation location,
 }
 
 Void ContinuousTimeHybridAutomaton::_new_update(DiscreteLocation source,
-                                  DiscreteEvent event,
-                                  DiscreteLocation target,
-                                  const List<PrimedRealAssignment>& reset) {
+                                                DiscreteEvent event,
+                                                DiscreteLocation target,
+                                                const List<PrimedRealAssignment>& reset) {
     const TransitionStatus status = this->_transition_status(source, event, target);
     if (status == TransitionStatus::MISSING_SOURCE)
         ARIADNE_THROW(NonExistentModeError, "ContinuousTimeHybridAutomaton::new_reset",
@@ -364,11 +364,11 @@ Void ContinuousTimeHybridAutomaton::_new_update(DiscreteLocation source,
 }
 
 Void ContinuousTimeHybridAutomaton::_new_transition(DiscreteLocation source,
-                                      DiscreteEvent event,
-                                      DiscreteLocation target,
-                                      const List<PrimedRealAssignment>& reset,
-                                      ContinuousPredicate guard,
-                                      EventKind kind) {
+                                                    DiscreteEvent event,
+                                                    DiscreteLocation target,
+                                                    const List<PrimedRealAssignment>& reset,
+                                                    ContinuousPredicate guard,
+                                                    EventKind kind) {
     if (kind == EventKind::URGENT || kind == EventKind::IMPACT) {
         this->_new_action(source, !guard, event, guard, kind);
     } else if (kind == EventKind::PERMISSIVE) {

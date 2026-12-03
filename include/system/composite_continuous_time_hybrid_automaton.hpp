@@ -40,9 +40,9 @@
 #include "logging/logging.hpp"
 #include "symbolic/assignment.hpp"
 #include "symbolic/expression.hpp"
-#include "system/discrete_event.hpp"
 #include "system/continuous_time_hybrid_automaton.hpp"
 #include "system/continuous_time_hybrid_automaton_interface.hpp"
+#include "system/discrete_event.hpp"
 #include "utility/lru_cache.hpp"
 
 namespace Ariadne {

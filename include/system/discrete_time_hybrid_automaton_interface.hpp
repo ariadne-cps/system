@@ -29,11 +29,11 @@
 #ifndef ARIADNE_DISCRETE_TIME_HYBRID_AUTOMATON_INTERFACE_HPP
 #define ARIADNE_DISCRETE_TIME_HYBRID_AUTOMATON_INTERFACE_HPP
 
-#include "system/hybrid_automaton_interface.hpp"
-#include "system/difference_algebraic_equation.hpp"
-#include "system/difference_algebraic_inclusion.hpp"
 #include "symbolic/assignment.hpp"
 #include "symbolic/expression.hpp"
+#include "system/difference_algebraic_equation.hpp"
+#include "system/difference_algebraic_inclusion.hpp"
+#include "system/hybrid_automaton_interface.hpp"
 
 namespace Ariadne {
 
@@ -41,7 +41,8 @@ namespace Ariadne {
 //! \brief A transition may either prevent progression when enabled, or permit it.
 //! \details URGENT has an implicit progression invariant equal to the
 //! complement of its guard. PERMISSIVE has a separately declared invariant.
-enum class DiscreteTimeTransitionKind { URGENT, PERMISSIVE };
+enum class DiscreteTimeTransitionKind { URGENT,
+                                        PERMISSIVE };
 
 //! \ingroup SystemModule
 //! \brief Structural and symbolic data for a hybrid system on integer time.

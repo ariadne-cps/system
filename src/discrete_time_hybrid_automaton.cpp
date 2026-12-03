@@ -67,7 +67,6 @@ Void DiscreteTimeHybridAutomaton::_new_transition(
     DiscreteLocation source, DiscreteEvent event, DiscreteLocation target,
     const List<PrimedRealAssignment>& reset, ContinuousPredicate guard,
     ContinuousPredicate invariant, DiscreteTimeTransitionKind kind) {
-
     const TransitionStatus status = this->_transition_status(source, event, target);
     if (status == TransitionStatus::MISSING_SOURCE)
         throw std::out_of_range("Discrete-time hybrid transition source does not exist");
@@ -126,8 +125,8 @@ Bool DiscreteTimeHybridAutomaton::has_transition(DiscreteLocation source, Discre
 
 DiscreteLocation DiscreteTimeHybridAutomaton::target(DiscreteLocation source, DiscreteEvent event) const {
     return this->has_transition(source, event)
-        ? this->mode(source).transition_target(event, source)
-        : source;
+             ? this->mode(source).transition_target(event, source)
+             : source;
 }
 
 DimensionType DiscreteTimeHybridAutomaton::dimension(DiscreteLocation location) const {

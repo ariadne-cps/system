@@ -33,6 +33,7 @@
 #include "symbolic/assignment.hpp"
 #include "symbolic/variable.hpp"
 #include "system/difference_algebraic_inclusion.hpp"
+
 #include "ariadne-testing.hpp"
 
 using namespace Ariadne;
@@ -55,7 +56,9 @@ class TestDifferenceAlgebraicInclusion : public Ariadne::Testing::ContextFixture
         ARIADNE_TESTING_PROVE(model.argument_space() == RealSpace({x, y, u}));
         ARIADNE_TESTING_EXPECT_EQUAL(model.updates().size(), 2u);
         ARIADNE_TESTING_EXPECT_EQUAL(model.auxiliary_assignments().size(), 1u);
-        ARIADNE_TESTING_PROVE(model.inputs() == BoxDomainType({{-1.0_x, 1.0_x}}));
+        ARIADNE_TESTING_PROVE(model.inputs() == BoxDomainType({
+                                                    {-1.0_x, 1.0_x}
+        }));
         ARIADNE_TESTING_EXPECT_EQUAL(model.function().argument_size(), 3u);
         ARIADNE_TESTING_EXPECT_EQUAL(model.function().result_size(), 2u);
         ARIADNE_TESTING_EXPECT_EQUAL(model.auxiliary_function().result_size(), 1u);
@@ -69,25 +72,25 @@ class TestDifferenceAlgebraicInclusion : public Ariadne::Testing::ContextFixture
         const RealVariable x("x"), y("y"), u("u"), v("v"), a("a");
         const RealVariablesBox inputs({-1 <= u <= 1});
         ARIADNE_TESTING_EXPECT_THROWS(std::invalid_argument,
-            DifferenceAlgebraicInclusion(List<PrimedRealAssignment>{next(x) = x + u},
-                                         RealVariablesBox()));
+                                      DifferenceAlgebraicInclusion(List<PrimedRealAssignment>{next(x) = x + u},
+                                                                   RealVariablesBox()));
         ARIADNE_TESTING_EXPECT_THROWS(std::invalid_argument,
-            DifferenceAlgebraicInclusion(List<PrimedRealAssignment>{next(x) = x},
-                                         inputs));
+                                      DifferenceAlgebraicInclusion(List<PrimedRealAssignment>{next(x) = x},
+                                                                   inputs));
         ARIADNE_TESTING_EXPECT_THROWS(std::invalid_argument,
-            DifferenceAlgebraicInclusion(List<PrimedRealAssignment>{next(x) = x + u + v},
-                                         inputs));
+                                      DifferenceAlgebraicInclusion(List<PrimedRealAssignment>{next(x) = x + u + v},
+                                                                   inputs));
         ARIADNE_TESTING_EXPECT_THROWS(std::invalid_argument,
-            DifferenceAlgebraicInclusion(List<PrimedRealAssignment>{next(x) = x + u, next(x) = x + u},
-                                         inputs));
+                                      DifferenceAlgebraicInclusion(List<PrimedRealAssignment>{next(x) = x + u, next(x) = x + u},
+                                                                   inputs));
         ARIADNE_TESTING_EXPECT_THROWS(std::invalid_argument,
-            DifferenceAlgebraicInclusion(List<PrimedRealAssignment>{next(x) = x + a + u},
-                                         List<RealAssignment>{let(a) = x, let(a) = x + 1},
-                                         inputs));
+                                      DifferenceAlgebraicInclusion(List<PrimedRealAssignment>{next(x) = x + a + u},
+                                                                   List<RealAssignment>{let(a) = x, let(a) = x + 1},
+                                                                   inputs));
         ARIADNE_TESTING_EXPECT_THROWS(std::invalid_argument,
-            DifferenceAlgebraicInclusion(List<PrimedRealAssignment>{next(x) = x + u},
-                                         List<RealAssignment>{let(a) = y},
-                                         inputs));
+                                      DifferenceAlgebraicInclusion(List<PrimedRealAssignment>{next(x) = x + u},
+                                                                   List<RealAssignment>{let(a) = y},
+                                                                   inputs));
     }
 };
 

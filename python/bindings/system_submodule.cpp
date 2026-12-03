@@ -34,6 +34,7 @@
 #include "system/difference_algebraic_inclusion.hpp"
 #include "system/discrete_event.hpp"
 #include "system/discrete_time_hybrid_automaton.hpp"
+#include "system/first_order_pde.hpp"
 #include "system/odae.hpp"
 #include "system/odai.hpp"
 
@@ -77,9 +78,57 @@ void export_interval_taylor_fields(pybind11::module& module) {
             return field(arguments);
         });
 }
+void export_first_order_pde(pybind11::module& module) {
+    using Coefficients = std::vector<Matrix<Real>>;
+    using Diagonals = std::vector<Vector<Real>>;
+    // The existing RealVector binding represents the diagonal entries.
+    // Convert to the native diagonal matrix only at the API boundary.
+    pybind11::class_<FirstOrderPDE>(module, "FirstOrderPDE")
+        .def(pybind11::init<const Matrix<Real>&, const EffectiveVectorMultivariateFunction&>(),
+             pybind11::arg("mass_matrix"), pybind11::arg("source"))
+        .def(pybind11::init([](const Matrix<Real>& mass_matrix, const Coefficients& spatial_matrices,
+                               const Diagonals& eigenvalues, const Coefficients& eigenvectors,
+                               const EffectiveVectorMultivariateFunction& source) {
+                 return FirstOrderPDE(
+                     mass_matrix, Array<Matrix<Real>>(spatial_matrices.begin(), spatial_matrices.end()),
+                     Array<DiagonalMatrix<Real>>(eigenvalues.size(), [&](SizeType i) {
+                         return DiagonalMatrix<Real>(eigenvalues[i]);
+                     }),
+                     Array<Matrix<Real>>(eigenvectors.begin(), eigenvectors.end()), source);
+             }),
+             pybind11::arg("mass_matrix"), pybind11::arg("spatial_matrices"),
+             pybind11::arg("eigenvalues"), pybind11::arg("eigenvectors"), pybind11::arg("source"))
+        .def_static("homogeneous", &FirstOrderPDE::homogeneous,
+                    pybind11::arg("mass_matrix"), pybind11::arg("spatial_dimensions"))
+        .def("add_direction", [](FirstOrderPDE& pde, const Matrix<Real>& spatial_matrix,
+                                 const Vector<Real>& eigenvalues, const Matrix<Real>& eigenvectors) -> FirstOrderPDE& {
+            return pde.add_direction(spatial_matrix, DiagonalMatrix<Real>(eigenvalues), eigenvectors);
+        }, pybind11::arg("spatial_matrix"), pybind11::arg("eigenvalues"),
+           pybind11::arg("eigenvectors"), pybind11::return_value_policy::reference_internal)
+        .def("validate", &FirstOrderPDE::validate)
+        .def("number_of_components", &FirstOrderPDE::number_of_components)
+        .def("spatial_dimension", &FirstOrderPDE::spatial_dimension)
+        .def("mass_matrix", &FirstOrderPDE::mass_matrix, pybind11::return_value_policy::copy)
+        .def("spatial_matrices", [](const FirstOrderPDE& pde) {
+            const auto& matrices = pde.spatial_matrices();
+            return Coefficients(matrices.begin(), matrices.end());
+        })
+        .def("characteristic_values", [](const FirstOrderPDE& pde) {
+            Diagonals result;
+            for (const auto& diagonal: pde.characteristic_values())
+                result.push_back(diagonal.diagonal());
+            return result;
+        })
+        .def("characteristic_transformations", [](const FirstOrderPDE& pde) {
+            const auto& matrices = pde.characteristic_transformations();
+            return Coefficients(matrices.begin(), matrices.end());
+        })
+        .def("source", &FirstOrderPDE::source, pybind11::return_value_policy::copy);
+}
 } // namespace
 
 void system_submodule(pybind11::module& module) {
+    export_first_order_pde(module);
     export_interval_taylor_fields(module);
     pybind11::class_<DiscreteEvent> event_class(module, "DiscreteEvent");
     event_class.def(pybind11::init<>());

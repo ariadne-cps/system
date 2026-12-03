@@ -40,11 +40,11 @@
 #include "symbolic/expression.hpp"
 #include "symbolic/space.hpp"
 #include "symbolic/variable.hpp"
+#include "system/composite_continuous_time_hybrid_automaton.hpp"
 #include "system/continuous_time_hybrid_automaton.hpp"
 #include "system/continuous_time_hybrid_automaton_interface.hpp"
 
 #include "ariadne-testing.hpp"
-#include "system/composite_continuous_time_hybrid_automaton.hpp"
 
 using namespace Ariadne;
 

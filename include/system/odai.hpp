@@ -36,7 +36,6 @@
 #include "function/taylor_multifunction.hpp"
 #include "geometry/set_interface.hpp"
 #include "symbolic/assignment.hpp"
-
 #include "symbolic/variable_domains.hpp"
 
 namespace Ariadne {

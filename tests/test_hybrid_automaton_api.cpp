@@ -39,13 +39,13 @@
 #include "symbolic/expression.hpp"
 #include "symbolic/space.hpp"
 #include "symbolic/variable.hpp"
+#include "system/composite_continuous_time_hybrid_automaton.hpp"
 #include "system/continuous_time_hybrid_automaton.hpp"
 #include "system/continuous_time_hybrid_automaton_interface.hpp"
 #include "system/odae.hpp"
 #include "system/odai.hpp"
 
 #include "ariadne-testing.hpp"
-#include "system/composite_continuous_time_hybrid_automaton.hpp"
 
 using namespace Ariadne;
 
@@ -206,12 +206,12 @@ Void TestHybridAutomatonApi::test_modes_and_errors() {
     ARIADNE_TESTING_EXPECT_THROWS(IndistinguishableModeError, ha.new_mode(q1));
     // Variable defined twice by the algebraic equations.
     ARIADNE_TESTING_EXPECT_THROWS(SystemSpecificationError, ContinuousTimeHybridAutomaton().new_mode(q2,
-                                                                                       List<RealAssignment>{let(a) = x, let(a) = y},
-                                                                                       List<DottedRealAssignment>{}));
+                                                                                                     List<RealAssignment>{let(a) = x, let(a) = y},
+                                                                                                     List<DottedRealAssignment>{}));
     // Differential variable also defined algebraically.
     ARIADNE_TESTING_EXPECT_THROWS(SystemSpecificationError, ContinuousTimeHybridAutomaton().new_mode(q2,
-                                                                                       List<RealAssignment>{let(x) = 1},
-                                                                                       List<DottedRealAssignment>{dot(x) = x}));
+                                                                                                     List<RealAssignment>{let(x) = 1},
+                                                                                                     List<DottedRealAssignment>{dot(x) = x}));
     // Overloads without a location all use the empty location, so each
     // needs a fresh automaton.
     ARIADNE_TESTING_EXPECT_NO_THROW(ContinuousTimeHybridAutomaton().new_mode(

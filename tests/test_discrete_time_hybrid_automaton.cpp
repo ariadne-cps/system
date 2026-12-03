@@ -33,9 +33,10 @@
 #include "logging/test_runner.hpp"
 #include "symbolic/assignment.hpp"
 #include "symbolic/variable.hpp"
-#include "system/discrete_time_hybrid_automaton.hpp"
 #include "system/difference_algebraic_equation.hpp"
 #include "system/difference_algebraic_inclusion.hpp"
+#include "system/discrete_time_hybrid_automaton.hpp"
+
 #include "ariadne-testing.hpp"
 
 using namespace Ariadne;
@@ -87,9 +88,9 @@ class TestDiscreteTimeHybridAutomaton : public Ariadne::Testing::ContextFixture 
         ARIADNE_TESTING_EXPECT_EQUAL(system.equation(location).updates().size(), 1u);
         ARIADNE_TESTING_EXPECT_EQUAL(system.equation(location).auxiliary_assignments().size(), 1u);
         ARIADNE_TESTING_PROVE(&system.equation(location).update_function() ==
-                             &system.update_function(location));
+                              &system.update_function(location));
         ARIADNE_TESTING_PROVE(&system.equation(location).auxiliary_function() ==
-                             &system.auxiliary_function(location));
+                              &system.auxiliary_function(location));
 
         std::unique_ptr<DiscreteTimeHybridAutomaton> copied(system.clone());
         ARIADNE_TESTING_PROVE(copied->equation(location).auxiliary_space() == RealSpace({a}));
@@ -119,14 +120,16 @@ class TestDiscreteTimeHybridAutomaton : public Ariadne::Testing::ContextFixture 
         ARIADNE_TESTING_PROVE(automaton.state_space(set_valued) == RealSpace({x}));
         ARIADNE_TESTING_PROVE(automaton.inclusion(set_valued).input_space() == RealSpace({u}));
         ARIADNE_TESTING_PROVE(automaton.inclusion(set_valued).inputs() ==
-                             BoxDomainType({{-1.0_x, 1.0_x}}));
+                              BoxDomainType({
+                                  {-1.0_x, 1.0_x}
+        }));
         ARIADNE_TESTING_EXPECT_EQUAL(automaton.update_function(deterministic).argument_size(), 1u);
         ARIADNE_TESTING_EXPECT_EQUAL(automaton.update_function(set_valued).argument_size(), 2u);
         ARIADNE_TESTING_EXPECT_EQUAL(automaton.auxiliary_function(set_valued).result_size(), 1u);
         ARIADNE_TESTING_PROVE(&automaton.update_function(deterministic) ==
-                             &automaton.equation(deterministic).update_function());
+                              &automaton.equation(deterministic).update_function());
         ARIADNE_TESTING_PROVE(&automaton.update_function(set_valued) ==
-                             &automaton.inclusion(set_valued).update_function());
+                              &automaton.inclusion(set_valued).update_function());
 
         // Wrong-family access must fail rather than select or freeze an input.
         ARIADNE_TESTING_EXPECT_THROWS(std::logic_error, automaton.equation(set_valued));
@@ -145,25 +148,25 @@ class TestDiscreteTimeHybridAutomaton : public Ariadne::Testing::ContextFixture 
         ARIADNE_TESTING_EXPECT_EQUAL(automaton.target(set_valued, jump), deterministic);
         ARIADNE_TESTING_EXPECT_EQUAL(automaton.target(deterministic, return_event), set_valued);
         ARIADNE_TESTING_PROVE(automaton.transition_kind(set_valued, jump) ==
-                             DiscreteTimeTransitionKind::PERMISSIVE);
+                              DiscreteTimeTransitionKind::PERMISSIVE);
         ARIADNE_TESTING_PROVE(automaton.transition_kind(deterministic, return_event) ==
-                             DiscreteTimeTransitionKind::URGENT);
+                              DiscreteTimeTransitionKind::URGENT);
 
         // Direct free-input references in event data are not yet admitted:
         // their step-level correlation needs its own evolver contract.
         const DiscreteEvent unsupported("unsupported");
         ARIADNE_TESTING_EXPECT_THROWS(std::invalid_argument, automaton.new_permissive_transition(
-            set_valued, unsupported, deterministic, {next(x) = x + u}, x >= 0, x <= 1));
+                                                                 set_valued, unsupported, deterministic, {next(x) = x + u}, x >= 0, x <= 1));
         ARIADNE_TESTING_PROVE(!automaton.has_transition(set_valued, unsupported));
 
         const DiscreteEvent input_guard("input_guard");
         ARIADNE_TESTING_EXPECT_THROWS(std::invalid_argument, automaton.new_urgent_transition(
-            set_valued, input_guard, deterministic, {next(x) = x}, u >= 0));
+                                                                 set_valued, input_guard, deterministic, {next(x) = x}, u >= 0));
         ARIADNE_TESTING_PROVE(!automaton.has_transition(set_valued, input_guard));
 
         const DiscreteEvent input_invariant("input_invariant");
         ARIADNE_TESTING_EXPECT_THROWS(std::invalid_argument, automaton.new_permissive_transition(
-            set_valued, input_invariant, deterministic, {next(x) = x}, x >= 0, u >= 0));
+                                                                 set_valued, input_invariant, deterministic, {next(x) = x}, x >= 0, u >= 0));
         ARIADNE_TESTING_PROVE(!automaton.has_transition(set_valued, input_invariant));
 
         std::unique_ptr<DiscreteTimeHybridAutomaton> cloned(automaton.clone());
@@ -182,7 +185,7 @@ class TestDiscreteTimeHybridAutomaton : public Ariadne::Testing::ContextFixture 
         system.new_mode(destination, DifferenceAlgebraicEquation(List<PrimedRealAssignment>{next(x) = x - 1}));
 
         system.new_urgent_transition(source, urgent, destination,
-                                      {next(x) = x}, x >= 1);
+                                     {next(x) = x}, x >= 1);
         ARIADNE_TESTING_PROVE(system.has_transition(source, urgent));
         ARIADNE_TESTING_EXPECT_EQUAL(system.target(source, urgent), destination);
         ARIADNE_TESTING_PROVE(system.transition_kind(source, urgent) == DiscreteTimeTransitionKind::URGENT);
@@ -192,14 +195,14 @@ class TestDiscreteTimeHybridAutomaton : public Ariadne::Testing::ContextFixture 
         // The permissive guard and the progression invariant deliberately overlap.
         // This declares two possible branches; an evolver must preserve both.
         system.new_permissive_transition(source, permissive, destination,
-                                          {next(x) = x + 2}, x >= 0, x <= 2);
+                                         {next(x) = x + 2}, x >= 0, x <= 2);
         ARIADNE_TESTING_PROVE(system.transition_kind(source, permissive) == DiscreteTimeTransitionKind::PERMISSIVE);
         ARIADNE_TESTING_PROVE(system.events(source).contains(urgent));
         ARIADNE_TESTING_PROVE(system.events(source).contains(permissive));
         ARIADNE_TESTING_NOTE(system.guard_predicate(source, permissive));
         ARIADNE_TESTING_NOTE(system.invariant_predicate(source, permissive));
         ARIADNE_TESTING_EXPECT_THROWS(std::invalid_argument, system.new_urgent_transition(
-            source, permissive, destination, {next(x) = x}, x >= 0));
+                                                                 source, permissive, destination, {next(x) = x}, x >= 0));
     }
 
     Void test_transition_errors() {
@@ -211,19 +214,19 @@ class TestDiscreteTimeHybridAutomaton : public Ariadne::Testing::ContextFixture 
         system.new_mode(destination, DifferenceAlgebraicEquation(List<PrimedRealAssignment>{next(y) = y}));
 
         ARIADNE_TESTING_EXPECT_THROWS(std::out_of_range, system.new_urgent_transition(
-            missing, edge, destination, {next(y) = x}, x >= 0));
+                                                             missing, edge, destination, {next(y) = x}, x >= 0));
         ARIADNE_TESTING_EXPECT_THROWS(std::out_of_range, system.new_urgent_transition(
-            source, edge, missing, {next(y) = x}, x >= 0));
+                                                             source, edge, missing, {next(y) = x}, x >= 0));
         ARIADNE_TESTING_EXPECT_THROWS(std::invalid_argument, system.new_urgent_transition(
-            source, edge, destination, {next(x) = x}, x >= 0));
+                                                                 source, edge, destination, {next(x) = x}, x >= 0));
         ARIADNE_TESTING_EXPECT_THROWS(std::invalid_argument, system.new_urgent_transition(
-            source, edge, destination, {next(y) = x, next(y) = x}, x >= 0));
+                                                                 source, edge, destination, {next(y) = x, next(y) = x}, x >= 0));
 
         system.new_permissive_transition(source, edge, destination,
-                                          {next(y) = x}, x >= 0, x <= 1);
+                                         {next(y) = x}, x >= 0, x <= 1);
         ARIADNE_TESTING_PROVE(system.has_transition(source, edge));
         ARIADNE_TESTING_EXPECT_THROWS(std::invalid_argument, system.new_permissive_transition(
-            source, edge, destination, {next(y) = x}, x >= 0, x <= 1));
+                                                                 source, edge, destination, {next(y) = x}, x >= 0, x <= 1));
     }
 };
 

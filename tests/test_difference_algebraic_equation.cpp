@@ -57,7 +57,7 @@ class TestDifferenceAlgebraicEquation : public Ariadne::Testing::ContextFixture 
         }
         {
             DifferenceAlgebraicEquation map(List<PrimedRealAssignment>{prime(x) = x + a},
-                            List<RealAssignment>{let(a) = x + 1});
+                                            List<RealAssignment>{let(a) = x + 1});
             ARIADNE_TESTING_EXPECT_EQUAL(map.dimension(), 1u);
             ARIADNE_TESTING_PROVE(map.auxiliary_space() == RealSpace({a}));
             ARIADNE_TESTING_EXPECT_EQUAL(map.state_auxiliary_space().size(), 2u);
@@ -67,7 +67,7 @@ class TestDifferenceAlgebraicEquation : public Ariadne::Testing::ContextFixture 
             // Chained auxiliary assignments exercise the sorting loop.
             RealVariable b("b");
             DifferenceAlgebraicEquation map(List<PrimedRealAssignment>{prime(x) = x + a},
-                            List<RealAssignment>{let(a) = x, let(b) = a + 1});
+                                            List<RealAssignment>{let(a) = x, let(b) = a + 1});
             ARIADNE_TESTING_EXPECT_EQUAL(map.dimension(), 1u);
             ARIADNE_TESTING_EXPECT_EQUAL(map.auxiliary_space().size(), 2u);
             ARIADNE_TESTING_EXPECT_EQUAL(map.state_auxiliary_space().size(), 3u);

@@ -29,10 +29,10 @@
 #include <vector>
 
 #include "pybind11.hpp"
-#include "system/discrete_event.hpp"
 #include "system/continuous_time_hybrid_automaton.hpp"
 #include "system/difference_algebraic_equation.hpp"
 #include "system/difference_algebraic_inclusion.hpp"
+#include "system/discrete_event.hpp"
 #include "system/discrete_time_hybrid_automaton.hpp"
 #include "system/odae.hpp"
 #include "system/odai.hpp"
@@ -144,13 +144,7 @@ void system_submodule(pybind11::module& module) {
     });
     automaton_class.def("new_invariant", &ContinuousTimeHybridAutomaton::new_invariant);
     automaton_class.def("new_guard", &ContinuousTimeHybridAutomaton::new_guard);
-    automaton_class.def("new_transition", [](ContinuousTimeHybridAutomaton& automaton, DiscreteLocation source,
-                                            DiscreteEvent event, DiscreteLocation target,
-                                            const std::vector<PrimedRealAssignment>& reset,
-                                            ContinuousPredicate guard, EventKind kind) {
-        automaton.new_transition(source, event, target, List<PrimedRealAssignment>(reset), guard, kind);
-    }, pybind11::arg("source"), pybind11::arg("event"), pybind11::arg("target"), pybind11::arg("reset"),
-       pybind11::arg("guard"), pybind11::arg("kind"));
+    automaton_class.def("new_transition", [](ContinuousTimeHybridAutomaton& automaton, DiscreteLocation source, DiscreteEvent event, DiscreteLocation target, const std::vector<PrimedRealAssignment>& reset, ContinuousPredicate guard, EventKind kind) { automaton.new_transition(source, event, target, List<PrimedRealAssignment>(reset), guard, kind); }, pybind11::arg("source"), pybind11::arg("event"), pybind11::arg("target"), pybind11::arg("reset"), pybind11::arg("guard"), pybind11::arg("kind"));
     automaton_class.def("continuous_state_space", &ContinuousTimeHybridAutomaton::continuous_state_space);
     automaton_class.def("event_kind", &ContinuousTimeHybridAutomaton::event_kind);
     automaton_class.def("has_mode", &ContinuousTimeHybridAutomaton::has_mode);
@@ -198,9 +192,9 @@ void system_submodule(pybind11::module& module) {
         return DifferenceAlgebraicEquation(List<PrimedRealAssignment>(updates));
     }));
     difference_equation_class.def(pybind11::init([](const std::vector<PrimedRealAssignment>& updates,
-                                                   const std::vector<RealAssignment>& auxiliary) {
+                                                    const std::vector<RealAssignment>& auxiliary) {
         return DifferenceAlgebraicEquation(List<PrimedRealAssignment>(updates),
-                                            List<RealAssignment>(auxiliary));
+                                           List<RealAssignment>(auxiliary));
     }));
     difference_equation_class.def("dimension", &DifferenceAlgebraicEquation::dimension);
     difference_equation_class.def("state_space", &DifferenceAlgebraicEquation::state_space);
@@ -211,12 +205,14 @@ void system_submodule(pybind11::module& module) {
 
     pybind11::class_<DifferenceAlgebraicInclusion>(module, "DifferenceAlgebraicInclusion")
         .def(pybind11::init([](const std::vector<PrimedRealAssignment>& updates, const RealVariablesBox& inputs) {
-            return DifferenceAlgebraicInclusion(List<PrimedRealAssignment>(updates), inputs);
-        }), pybind11::arg("updates"), pybind11::arg("inputs"))
+                 return DifferenceAlgebraicInclusion(List<PrimedRealAssignment>(updates), inputs);
+             }),
+             pybind11::arg("updates"), pybind11::arg("inputs"))
         .def(pybind11::init([](const std::vector<PrimedRealAssignment>& updates,
-                              const std::vector<RealAssignment>& auxiliary, const RealVariablesBox& inputs) {
-            return DifferenceAlgebraicInclusion(List<PrimedRealAssignment>(updates), List<RealAssignment>(auxiliary), inputs);
-        }), pybind11::arg("updates"), pybind11::arg("auxiliary"), pybind11::arg("inputs"))
+                               const std::vector<RealAssignment>& auxiliary, const RealVariablesBox& inputs) {
+                 return DifferenceAlgebraicInclusion(List<PrimedRealAssignment>(updates), List<RealAssignment>(auxiliary), inputs);
+             }),
+             pybind11::arg("updates"), pybind11::arg("auxiliary"), pybind11::arg("inputs"))
         .def("dimension", &DifferenceAlgebraicInclusion::dimension)
         .def("number_of_inputs", &DifferenceAlgebraicInclusion::number_of_inputs)
         .def("state_space", &DifferenceAlgebraicInclusion::state_space, pybind11::return_value_policy::copy)
@@ -240,10 +236,7 @@ void system_submodule(pybind11::module& module) {
                                          const std::vector<PrimedRealAssignment>& reset, ContinuousPredicate guard) {
             automaton.new_urgent_transition(source, event, target, List<PrimedRealAssignment>(reset), guard);
         })
-        .def("new_permissive_transition", [](DiscreteTimeHybridAutomaton& automaton, DiscreteLocation source,
-                                             DiscreteEvent event, DiscreteLocation target,
-                                             const std::vector<PrimedRealAssignment>& reset,
-                                             ContinuousPredicate guard, ContinuousPredicate invariant) {
+        .def("new_permissive_transition", [](DiscreteTimeHybridAutomaton& automaton, DiscreteLocation source, DiscreteEvent event, DiscreteLocation target, const std::vector<PrimedRealAssignment>& reset, ContinuousPredicate guard, ContinuousPredicate invariant) {
             automaton.new_permissive_transition(source, event, target, List<PrimedRealAssignment>(reset), guard, invariant);
         })
         .def("has_mode", &DiscreteTimeHybridAutomaton::has_mode)

@@ -156,3 +156,31 @@ def test_native_hybrid_and_discrete_inclusion_access():
     continuous.new_mode(target, [dot(x) << 0])
     continuous.new_transition(source, event, target, [next(x) << x], x >= 1, EventKind.URGENT)
     assert continuous.event_kind(source, event) == EventKind.URGENT
+
+
+def test_first_order_pde_access():
+    from pyariadne_system import (FirstOrderPDE, RealMatrix, RealVector,
+        EffectiveVectorMultivariateFunction)
+
+    mass = RealMatrix([[1]])
+    spatial = RealMatrix([[2]])
+    eigenvalues = RealVector([2])
+    transform = RealMatrix([[1]])
+    forcing = EffectiveVectorMultivariateFunction.zeros(1, 2)
+
+    model = FirstOrderPDE(mass, forcing)
+    assert model.add_direction(spatial, eigenvalues, transform) is model
+    model.validate()
+    assert model.number_of_components() == 1
+    assert model.spatial_dimension() == 1
+    assert model.mass_matrix().rows() == 1
+    assert len(model.spatial_matrices()) == 1
+    assert len(model.characteristic_values()) == 1
+    assert len(model.characteristic_transformations()) == 1
+    assert model.source().argument_size() == 2
+
+    complete = FirstOrderPDE(mass, [spatial], [eigenvalues], [transform], forcing)
+    complete.validate()
+    homogeneous = FirstOrderPDE.homogeneous(mass, 1)
+    homogeneous.add_direction(spatial, eigenvalues, transform)
+    homogeneous.validate()

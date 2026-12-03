@@ -100,29 +100,22 @@ void export_first_order_pde(pybind11::module& module) {
              pybind11::arg("eigenvalues"), pybind11::arg("eigenvectors"), pybind11::arg("source"))
         .def_static("homogeneous", &FirstOrderPDE::homogeneous,
                     pybind11::arg("mass_matrix"), pybind11::arg("spatial_dimensions"))
-        .def("add_direction", [](FirstOrderPDE& pde, const Matrix<Real>& spatial_matrix,
-                                 const Vector<Real>& eigenvalues, const Matrix<Real>& eigenvectors) -> FirstOrderPDE& {
-            return pde.add_direction(spatial_matrix, DiagonalMatrix<Real>(eigenvalues), eigenvectors);
-        }, pybind11::arg("spatial_matrix"), pybind11::arg("eigenvalues"),
-           pybind11::arg("eigenvectors"), pybind11::return_value_policy::reference_internal)
+        .def("add_direction", [](FirstOrderPDE& pde, const Matrix<Real>& spatial_matrix, const Vector<Real>& eigenvalues, const Matrix<Real>& eigenvectors) -> FirstOrderPDE& { return pde.add_direction(spatial_matrix, DiagonalMatrix<Real>(eigenvalues), eigenvectors); }, pybind11::arg("spatial_matrix"), pybind11::arg("eigenvalues"), pybind11::arg("eigenvectors"), pybind11::return_value_policy::reference_internal)
         .def("validate", &FirstOrderPDE::validate)
         .def("number_of_components", &FirstOrderPDE::number_of_components)
         .def("spatial_dimension", &FirstOrderPDE::spatial_dimension)
         .def("mass_matrix", &FirstOrderPDE::mass_matrix, pybind11::return_value_policy::copy)
         .def("spatial_matrices", [](const FirstOrderPDE& pde) {
             const auto& matrices = pde.spatial_matrices();
-            return Coefficients(matrices.begin(), matrices.end());
-        })
+            return Coefficients(matrices.begin(), matrices.end()); })
         .def("characteristic_values", [](const FirstOrderPDE& pde) {
             Diagonals result;
             for (const auto& diagonal: pde.characteristic_values())
                 result.push_back(diagonal.diagonal());
-            return result;
-        })
+            return result; })
         .def("characteristic_transformations", [](const FirstOrderPDE& pde) {
             const auto& matrices = pde.characteristic_transformations();
-            return Coefficients(matrices.begin(), matrices.end());
-        })
+            return Coefficients(matrices.begin(), matrices.end()); })
         .def("source", &FirstOrderPDE::source, pybind11::return_value_policy::copy);
 }
 } // namespace

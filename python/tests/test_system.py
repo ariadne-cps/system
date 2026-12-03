@@ -131,3 +131,28 @@ def test_public_names_have_no_compatibility_aliases():
     assert not hasattr(system, "DifferentialInclusion")
     assert hasattr(system, "DifferenceAlgebraicEquation")
     assert not hasattr(system, "IteratedMap")
+
+def test_native_hybrid_and_discrete_inclusion_access():
+    from pyariadne_system import (ContinuousTimeHybridAutomaton, DifferenceAlgebraicEquation,
+        DifferenceAlgebraicInclusion, DiscreteTimeHybridAutomaton, DiscreteTimeTransitionKind,
+        DiscreteEvent, DiscreteLocation, EventKind, OrdinaryDifferentialAlgebraicInclusion,
+        RealVariable, RealVariablesBox, dot, next, let)
+
+    x, u, aux = (RealVariable(name) for name in ("x", "u", "aux"))
+    source, target = DiscreteLocation(1), DiscreteLocation(2)
+    event = DiscreteEvent("advance")
+    inputs = RealVariablesBox({u: (-1, 1)})
+    inclusion = DifferenceAlgebraicInclusion([next(x) << x + u], [let(aux) << x + u], inputs)
+    assert inclusion.number_of_inputs() == 1
+    discrete = DiscreteTimeHybridAutomaton()
+    discrete.new_mode(source, inclusion)
+    discrete.new_mode(target, DifferenceAlgebraicEquation([next(x) << x]))
+    discrete.new_permissive_transition(source, event, target, [next(x) << aux], aux >= 0, aux <= 0)
+    assert discrete.has_inclusion(source)
+    assert discrete.transition_kind(source, event) == DiscreteTimeTransitionKind.PERMISSIVE
+
+    continuous = ContinuousTimeHybridAutomaton()
+    continuous.new_mode(source, OrdinaryDifferentialAlgebraicInclusion([dot(x) << u], inputs))
+    continuous.new_mode(target, [dot(x) << 0])
+    continuous.new_transition(source, event, target, [next(x) << x], x >= 1, EventKind.URGENT)
+    assert continuous.event_kind(source, event) == EventKind.URGENT

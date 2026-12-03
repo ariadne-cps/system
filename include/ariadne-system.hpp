@@ -28,17 +28,23 @@
 
 #ifndef ARIADNE_ARIADNE_SYSTEM_HPP
 #define ARIADNE_ARIADNE_SYSTEM_HPP
-#include "system/differential_inclusion.hpp"
+#include "system/composite_continuous_time_hybrid_automaton.hpp"
+#include "system/continuous_time_hybrid_automaton.hpp"
+#include "system/continuous_time_hybrid_automaton_interface.hpp"
+#include "system/difference_algebraic_equation.hpp"
+#include "system/difference_algebraic_inclusion.hpp"
 #include "system/discrete_event.hpp"
+#include "system/discrete_time_hybrid_automaton.hpp"
+#include "system/discrete_time_hybrid_automaton_interface.hpp"
 #include "system/first_order_pde.hpp"
 #include "system/hybrid_automata.hpp"
-#include "system/hybrid_automaton.hpp"
 #include "system/hybrid_automaton_interface.hpp"
-#include "system/iterated_map.hpp"
+#include "system/hybrid_mode_registry.hpp"
+#include "system/hybrid_mode_structure.hpp"
+#include "system/odae.hpp"
+#include "system/odai.hpp"
 #include "system/system_function.hpp"
-#include "system/vector_field.hpp"
 
 #include "ariadne-ann.hpp"
 #include "ariadne-hybrid.hpp"
-#include "system/hybrid_automaton-composite.hpp"
 #endif // ARIADNE_ARIADNE_SYSTEM_HPP

@@ -88,6 +88,24 @@ def tutorial_system():
     print(set_valued)
     assert not set_valued.has_input_function()
 
+    section("Neural feedback through ordinary symbolic assignments")
+    from pyariadne_system import (NeuralNetwork, NeuralDenseLayerSpec,
+        NeuralActivation, NeuralParameterSnapshot, make_function,
+        apply, RealExpression, RealVectorExpression, let,
+        FloatDPApproximationVector)
+    snapshot = NeuralParameterSnapshot(
+        NeuralNetwork(1, [NeuralDenseLayerSpec(1, NeuralActivation.Identity)]),
+        [2.0, 1.0])
+    controller = make_function(snapshot)
+    # For a trained checkpoint, use load_neural_function(directory) instead.
+    response = apply(controller, RealVectorExpression([RealExpression(x)]))
+    feedback = RealVariable("feedback")
+    controlled = OrdinaryDifferentialAlgebraicEquation(
+        [dot(x) << (-x + feedback)], [let(feedback) << response[0]])
+    result = controlled.function()(FloatDPApproximationVector([2], dp))
+    assert result[0].raw().get_d() == 3
+    print("controlled field at x=2:", result)
+
     # PDE construction currently requires Matrix<Real>, DiagonalMatrix<Real>
     # and function bindings not provided by the installed Python module.
 

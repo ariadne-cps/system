@@ -45,6 +45,6 @@
 #include "system/odai.hpp"
 #include "system/system_function.hpp"
 
-#include "ariadne-ann.hpp"
+#include "ariadne-neural-function.hpp"
 #include "ariadne-hybrid.hpp"
 #endif // ARIADNE_ARIADNE_SYSTEM_HPP

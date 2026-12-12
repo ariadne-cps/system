@@ -94,12 +94,34 @@ rejected until parameter domains and input roles can be composed consistently.
 The new mode overloads are currently C++; their Python exposure will be added
 with the final Evolution tutorial parity work.
 
+## Neural functions in ordinary system declarations
+
+Load a frozen network with `load_neural_function(directory)`, or construct it
+from a `NeuralParameterSnapshot` using `make_function(snapshot)`. Use Symbolic's
+`apply` to connect its inputs to expressions, then use its components in ordinary
+assignments. For example, for a one-input, one-output network:
+
+```cpp
+RealVariable x("x"), u("u");
+auto controller = load_neural_function(directory);
+auto response = apply(controller, RealVectorExpression({RealExpression(x)}));
+OrdinaryDifferentialAlgebraicEquation equation(
+    {dot(x) = -x + u}, {let(u) = response[0]});
+```
+
+The same mechanism works for discrete updates, hybrid guards and resets.
+Auxiliary dependencies are resolved before compilation, irrespective of
+declaration order. Symbolic's retained Function application and composition
+path preserves the specialised numerical representation; no explicit neural
+expression expansion, solver or neural-specific system class is required.
+The C++ and Python APIs are supplied by the existing dependency modules.
+
 ## Dependencies
 
 System depends directly on:
 
 - [ariadne-cps/hybrid](https://github.com/ariadne-cps/hybrid), as a Git submodule.
-- [ariadne-cps/neural-set](https://github.com/ariadne-cps/neural-set), for validated neural evaluation and constrained images.
+- [ariadne-cps/neural-function](https://github.com/ariadne-cps/neural-function), for composable mathematical neural functions and validated numerical evaluation.
 - [ariadne-cps/build](https://github.com/ariadne-cps/build), for shared CMake configuration.
 - [ariadne-cps/testing](https://github.com/ariadne-cps/testing), pinned at `ss/tst`, for C++ test fixtures, assertions and diagnostics only.
 
@@ -119,7 +141,7 @@ The [System tutorial](tutorial/README.md) includes separate build/run instructio
 
 ## Python bindings
 
-When a compatible Python development environment is available, the standalone build produces the combined `pyariadne_system` extension from Hybrid and System bindings. Run the smoke tests with `ctest --test-dir build -L python --output-on-failure`; they exercise real System objects.
+When a compatible Python development environment is available, the standalone build produces the combined `pyariadne_system` extension from Hybrid, Neural Function and System bindings. Run the smoke tests with `ctest --test-dir build -L python --output-on-failure`; they exercise real System objects.
 
 ## Contribution guidelines
 

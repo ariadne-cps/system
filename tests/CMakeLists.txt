@@ -15,6 +15,7 @@ set(UNIT_TESTS
     test_first_order_pde_model
     test_first_order_pde_model_header
     test_system_header
+    test_neural_system
 )
 foreach(TEST IN LISTS UNIT_TESTS)
     add_executable(${TEST} ${TEST}.cpp)

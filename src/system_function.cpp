@@ -55,7 +55,6 @@ List<RealAssignment>
     List<RealAssignment> sorted_auxiliary;
     sorted_auxiliary.reserve(auxiliary.size());
     if (!lhs_list.empty()) {
-        Bool found = false;
         for (LinkedList<RealVariable>::Iterator iter = lhs_list.begin(); iter != lhs_list.end();) {
             if (dependencies[iter->name()].empty()) {
                 for (Map<Identifier, Set<UntypedVariable> >::Iterator dep_iter = dependencies.begin(); dep_iter != dependencies.end(); ++dep_iter) {
@@ -63,32 +62,45 @@ List<RealAssignment>
                 }
                 sorted_auxiliary.append(auxiliary[assignment_table[iter->name()]]);
                 dependencies.erase(iter->name());
-                found = true;
                 lhs_list.erase(iter);
                 iter = lhs_list.begin();
             } else {
                 ++iter;
             }
         }
-        if (!found)
+        if (!lhs_list.empty())
             ARIADNE_THROW(AlgebraicLoopError, "ContinuousTimeHybridAutomaton::sort(List<RealAssignment>)",
                           "Algebraic dependencies among variables " << lhs_list << " in auxiliary equations " << auxiliary);
     }
     return sorted_auxiliary;
 }
 
+namespace {
+
+// Symbolic substitution applies a list from first to last. A dependent
+// assignment must therefore be substituted before its prerequisites.
+// Reversing the topological order also resolves nested Function arguments.
+List<RealAssignment> substitution_order(const List<RealAssignment>& algebraic) {
+    const auto sorted = algebraic_sort(algebraic);
+    List<RealAssignment> reversed;
+    reversed.reserve(sorted.size());
+    for (SizeType i = sorted.size(); i != 0u; --i) {
+        reversed.append(sorted[i - 1u]);
+    }
+    return reversed;
+}
+
+} // namespace
+
 EffectiveVectorMultivariateFunction make_auxiliary_function(
     const Space<Real>& state_space,
     const List<RealAssignment>& algebraic) {
-    List<RealAssignment> sorted_algebraic = algebraic_sort(algebraic);
-    Space<Real> auxiliary_space(left_hand_sides(algebraic));
-    Space<Real> sorted_auxiliary_space(left_hand_sides(sorted_algebraic));
-
+    const auto ordered = substitution_order(algebraic);
     RealExpression default_expression;
-    Vector<RealExpression> results(sorted_algebraic.size(), default_expression);
-    for (SizeType j = 0; j != sorted_algebraic.size(); ++j) {
-        SizeType i = auxiliary_space[sorted_auxiliary_space[j]];
-        results[i] = substitute(sorted_algebraic[j].rhs, sorted_algebraic);
+    Vector<RealExpression> results(algebraic.size(), default_expression);
+    // Keep the externally declared auxiliary output order.
+    for (SizeType i = 0; i != algebraic.size(); ++i) {
+        results[i] = substitute(algebraic[i].rhs, ordered);
     }
     return make_function(state_space, results);
 }
@@ -98,9 +110,10 @@ EffectiveVectorMultivariateFunction make_dynamic_function(
     const List<RealAssignment>& algebraic,
     const List<DottedRealAssignment>& differential) {
     RealExpression default_expression;
+    const auto ordered = substitution_order(algebraic);
     Vector<RealExpression> results(differential.size(), default_expression);
     for (SizeType i = 0; i != differential.size(); ++i) {
-        results[space.index(differential[i].lhs.base())] = substitute(differential[i].rhs, algebraic);
+        results[space.index(differential[i].lhs.base())] = substitute(differential[i].rhs, ordered);
     }
 
     return make_function(space, results);
@@ -111,9 +124,10 @@ EffectiveVectorMultivariateFunction make_reset_function(
     const List<RealAssignment>& algebraic,
     const List<PrimedRealAssignment>& primed) {
     RealExpression default_expression;
+    const auto ordered = substitution_order(algebraic);
     Vector<RealExpression> results(primed.size(), default_expression);
     for (SizeType i = 0; i != primed.size(); ++i) {
-        results[i] = substitute(primed[i].rhs, algebraic);
+        results[i] = substitute(primed[i].rhs, ordered);
     }
 
     return make_function(space, results);
@@ -125,7 +139,7 @@ EffectiveScalarMultivariateFunction make_constraint_function(
     const ContinuousPredicate& constraint,
     Sign sign) {
     RealExpression constraint_expression = indicator(constraint, sign);
-    return make_function(space, substitute(constraint_expression, algebraic));
+    return make_function(space, substitute(constraint_expression, substitution_order(algebraic)));
 }
 
 } // namespace Ariadne

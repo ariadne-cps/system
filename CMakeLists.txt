@@ -21,6 +21,11 @@ endif()
 
 
 require_same_dependency_commit(Build CHAINS
-    "build" "hybrid|build" "ann|build")
+    "build" "hybrid|build" "neural-function|build")
+require_same_dependency_commit(Function CHAINS
+    "hybrid|symbolic|function" "neural-function|function")
+require_same_dependency_commit(PythonCommon CHAINS
+    "neural-function|ann|python-common"
+    "hybrid|symbolic|function|geometry|algebra|interval|numeric|foundation|python-common")
 
 ariadne_setup_module(system)

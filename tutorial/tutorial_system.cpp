@@ -31,6 +31,7 @@
 #include <string>
 
 #include "ariadne-system.hpp"
+#include "function/symbolic_function.hpp"
 
 using namespace Ariadne;
 
@@ -141,6 +142,19 @@ int main() {
     std::cout << set_valued << "\n";
     // This declares x' in [-1,1]. It neither chooses a solver nor asserts
     // that a sampled coefficient remains fixed along a trajectory.
+
+    section("Neural feedback through ordinary symbolic assignments");
+    const auto controller = make_function(NeuralParameterSnapshot(
+        NeuralNetwork(1, {{1, NeuralActivation::Identity}}), {2.0, 1.0}));
+    // For a trained checkpoint, use load_neural_function(directory) instead.
+    const auto response = Ariadne::apply(controller, RealVectorExpression({RealExpression(x)}));
+    RealVariable feedback("feedback");
+    const OrdinaryDifferentialAlgebraicEquation controlled(
+        List<DottedRealAssignment>{dot(x) = -x + feedback},
+        List<RealAssignment>{let(feedback) = response[0]});
+    const Vector<FloatDPBounds> evaluation_point{FloatDPBounds(2, dp)};
+    const auto controlled_value = controlled.function()(evaluation_point);
+    std::cout << "controlled field at x=2: " << controlled_value << "\n";
 
     return 0;
 }

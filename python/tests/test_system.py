@@ -184,3 +184,30 @@ def test_first_order_pde_access():
     homogeneous = FirstOrderPDE.homogeneous(mass, 1)
     homogeneous.add_direction(spatial, eigenvalues, transform)
     homogeneous.validate()
+
+
+def test_retained_neural_function_in_system(tmp_path):
+    from pyariadne_system import (RealVariable, RealExpression, RealVectorExpression,
+        NeuralNetwork, NeuralDenseLayerSpec, NeuralActivation, NeuralParameterSnapshot,
+        neural_save_snapshot_atomic, load_neural_function, apply, dot, let, next,
+        OrdinaryDifferentialAlgebraicEquation, DifferenceAlgebraicEquation,
+        FloatDPApproximationVector, dp)
+
+    x, a, b, u = (RealVariable(name) for name in ("x", "a", "b", "u"))
+    snapshot = NeuralParameterSnapshot(
+        NeuralNetwork(1, [NeuralDenseLayerSpec(1, NeuralActivation.Identity)]),
+        [2.0, 1.0])
+    directory = str(tmp_path / "checkpoint")
+    neural_save_snapshot_atomic(snapshot, directory)
+    controller = load_neural_function(directory)
+    response = apply(controller, RealVectorExpression([RealExpression(b)]))
+    assert response.is_application()
+    point = FloatDPApproximationVector([2], dp)
+    for auxiliary in ([let(a) << (x + 1), let(b) << (2 * a), let(u) << response[0]],
+                      [let(u) << response[0], let(b) << (2 * a), let(a) << (x + 1)]):
+        equation = OrdinaryDifferentialAlgebraicEquation([dot(x) << (u - x)], auxiliary)
+        mapping = DifferenceAlgebraicEquation([next(x) << u], auxiliary)
+        field = equation.function()(point)
+        reset = mapping.function()(point)
+        assert field[0].raw().get_d() == 11
+        assert reset[0].raw().get_d() == 13

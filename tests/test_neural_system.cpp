@@ -26,10 +26,11 @@
  *  @brief Integration of retained neural functions into symbolic systems.
  */
 
-#include "ariadne-system.hpp"
-#include "ariadne-testing.hpp"
 #include "function/symbolic_function.hpp"
 #include "logging/test_runner.hpp"
+
+#include "ariadne-system.hpp"
+#include "ariadne-testing.hpp"
 
 using namespace Ariadne;
 
@@ -40,7 +41,9 @@ class TestNeuralSystem : public Testing::ContextFixture {
     Void test_chained_neural_auxiliary_assignments() {
         RealVariable x("x"), y("y"), a("a"), b("b"), u("u"), v("v");
         const auto network = make_function(NeuralParameterSnapshot(
-            NeuralNetwork(1, {{2, NeuralActivation::Identity}}),
+            NeuralNetwork(1, {
+                                 {2, NeuralActivation::Identity}
+        }),
             {2.0, -3.0, 1.0, 0.0}));
         const auto response = Ariadne::apply(network, RealVectorExpression({RealExpression(b)}));
         ARIADNE_TESTING_PROVE(response.is_application());
@@ -86,7 +89,9 @@ class TestNeuralSystem : public Testing::ContextFixture {
         // naive log(1+exp(x)) numerical implementation.
         RealVariable x("x"), u("u");
         const auto network = make_function(NeuralParameterSnapshot(
-            NeuralNetwork(1, {{1, NeuralActivation::Softplus}}),
+            NeuralNetwork(1, {
+                                 {1, NeuralActivation::Softplus}
+        }),
             {1.0, 0.0}));
         const auto response = Ariadne::apply(network, RealVectorExpression({RealExpression(x)}));
         const OrdinaryDifferentialAlgebraicEquation equation(
